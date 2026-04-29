@@ -1,0 +1,73 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id                String     @id @default(cuid())
+  name              String
+  role              String     @default("staff")
+  email             String     @unique
+  avatarColor       String     @default("#2d5fd9")
+  avgProcessingDays Float      @default(3.5)
+  rating            Float      @default(4.5)
+  filings           Filing[]
+  clients           Client[]
+  createdAt         DateTime   @default(now())
+}
+
+model Client {
+  id             String     @id @default(cuid())
+  name           String
+  bizNo          String     @unique
+  representative String
+  industry       String
+  type           String     @default("corporate")
+  assigneeId     String
+  assignee       User       @relation(fields: [assigneeId], references: [id])
+  contractDate   DateTime
+  status         String     @default("active")
+  region         String     @default("")
+  filings        Filing[]
+  documents      Document[]
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+}
+
+model Filing {
+  id               String   @id @default(cuid())
+  clientId         String?
+  client           Client?  @relation(fields: [clientId], references: [id])
+  clientName       String
+  taxType          String
+  period           String
+  status           String   @default("requested")
+  legalDeadline    DateTime
+  internalDeadline DateTime
+  assignee         User     @relation(fields: [assigneeId], references: [id])
+  assigneeId       String
+  amount           Int?
+  memo             String   @default("")
+  isDelayed        Boolean  @default(false)
+  commentCount     Int      @default(0)
+  attachmentCount  Int      @default(0)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model Document {
+  id         String   @id @default(cuid())
+  fileName   String
+  fileType   String
+  fileSize   Int
+  clientId   String
+  client     Client   @relation(fields: [clientId], references: [id])
+  folder     String
+  category   String
+  status     String   @default("approved")
+  uploadedAt DateTime @default(now())
+}
